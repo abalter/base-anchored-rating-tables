@@ -1,0 +1,528 @@
+---
+title: "Base-anchored tables on freMTPL2freq"
+output:
+    html_notebook: default
+---
+
+One model, fitted once. From it we build the base-anchored tables, check that
+table lookup reproduces the model, and then check that the tables do not move
+when the book changes while conventional partial relativities do.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(mgcv)
+
+source("g_S.R")   # g_S(), rate_from_tables(), predict_link(), model_vars(), ...
+
+theme_set(theme_minimal(base_size = 12))
+```
+
+# 1. Get the data
+
+```{r data}
+if (requireNamespace("CASdatasets", quietly = TRUE)) {
+    data(freMTPL2freq, package = "CASdatasets")
+} else {
+    freMTPL2freq = read_csv("freMTPL2freq.csv", show_col_types = FALSE)
+}
+
+dim(freMTPL2freq)
+```
+
+# 2. Set levels
+
+Factor level order matters only for the treatment-coded terms (`VehGas`,
+`Area`). The pooled `Region` term has no reference level, so putting Centre
+first is a convenience. The base cell is chosen separately, below.
+
+```{r levels}
+freq = freMTPL2freq %>%
+    mutate(
+        VehGas = fct_relevel(factor(VehGas), "Regular"),
+        Region = fct_relevel(factor(Region), "Centre"),
+        Area   = factor(Area, ordered = FALSE)
+    )
+
+stopifnot(!anyNA(freq$VehGas), !anyNA(freq$Region), !anyNA(freq$Area))
+```
+
+The base cell. `Exposure = 1` makes every prediction an annual frequency.
+
+```{r base}
+base_levels = list(
+    Exposure   = 1,
+    DrivAge    = 40,
+    VehGas     = "Regular",
+    VehAge     = 5,
+    BonusMalus = 50,
+    Area       = "A",
+    Region     = "Centre"
+)
+
+# Share of policies sitting at each base level
+rating_vars = setdiff(names(base_levels), "Exposure")
+
+tibble(
+    variable   = rating_vars,
+    base_level = sapply(rating_vars, function(v) as.character(base_levels[[v]])),
+    share      = sapply(rating_vars, function(v) mean(freq[[v]] == base_levels[[v]]))
+)
+```
+
+# 3. Fit the model
+
+```{r fit}
+fit = mgcv::bam(
+    ClaimNb ~ offset(log(Exposure)) +
+        s(DrivAge, by = VehGas) + VehGas +   # the one interaction
+        s(VehAge) + s(BonusMalus) +          # smooth main effects
+        Area +                               # factor main effect
+        s(Region, bs = "re"),                # pooled main effect
+    family = poisson(),
+    data = freq,
+    discrete = TRUE
+)
+
+summary(fit)
+```
+
+# 4. Tables
+
+```{r table-helpers}
+table_name = function(v) if (length(v) == 0) "base" else paste(v, collapse = ":")
+
+make_tables = function(var_sets, ...) {
+    tabs = lapply(var_sets, function(v) g_S(fit, v, base_levels, freq, ...))
+    names(tabs) = sapply(var_sets, table_name)
+    tabs
+}
+
+# One line per table: its size and its largest entry on the log scale
+summarise_tables = function(tabs) {
+    tibble(
+        table     = names(tabs),
+        rows      = sapply(tabs, nrow),
+        max_abs_g = sapply(tabs, function(t) max(abs(t$g)))
+    )
+}
+```
+
+## Tables the model has a term for
+
+```{r nonzero-tables}
+model_sets = list(
+    character(0),                                                # the constant
+    "DrivAge", "VehGas", "VehAge", "BonusMalus", "Area", "Region",
+    c("DrivAge", "VehGas")                                       # the one interaction
+)
+
+tables = make_tables(model_sets)
+
+summarise_tables(tables)
+```
+
+## Tables the model has no term for
+
+These must vanish.
+
+```{r zero-tables}
+absent_sets = list(
+    c("VehAge", "BonusMalus"),
+    c("Area", "Region"),
+    c("DrivAge", "Area"),
+    c("DrivAge", "VehGas", "Area")
+)
+
+zero_tables = make_tables(absent_sets)
+
+summarise_tables(zero_tables)
+```
+
+## Terms against tables
+
+The base rate is the prediction at the base cell. It is not the intercept,
+because the smooths are centred over the data and the region effects are
+centred on their mean.
+
+```{r base-rate}
+c(
+    base_rate     = tables$base$r,
+    log_base_rate = tables$base$g,
+    intercept     = unname(coef(fit)["(Intercept)"])
+)
+```
+
+The two also differ in how well they are determined. The intercept's standard
+error is inflated because it trades off against the level of smooths that are
+poorly determined at sparse extremes. The log base rate is a prediction at a
+well-supported cell.
+
+```{r base-rate-se}
+base_cell = as_tibble(lapply(
+    set_names(model_vars(fit)),
+    function(v) cast_like(base_levels[[v]], freq[[v]], v)
+))
+
+base_pred = predict(fit, newdata = base_cell, type = "link", se.fit = TRUE, discrete = FALSE)
+
+c(
+    se_log_base_rate = unname(base_pred$se.fit),
+    se_intercept     = summary(fit)$p.table["(Intercept)", "Std. Error"]
+)
+```
+
+`Area` is treatment coded with the base at the reference level, so its
+coefficients are the table entries.
+
+```{r area}
+tables$Area %>%
+    mutate(coefficient = c(0, coef(fit)[paste0("Area", levels(freq$Area)[-1])]))
+```
+
+`VehGas`: the coefficient is the gap between two centred curves. The table
+entry is the Diesel relativity at the base driver age.
+
+```{r vehgas}
+c(
+    table_entry = tables$VehGas$g[tables$VehGas$VehGas == "Diesel"],
+    coefficient = unname(coef(fit)["VehGasDiesel"])
+)
+```
+
+`Region` is pooled and has no reference level. Each entry is the region's
+fitted effect minus the base region's.
+
+```{r region}
+region_coef = coef(fit)[grep("Region", names(coef(fit)))]
+
+tables$Region %>%
+    mutate(
+        fitted_effect     = unname(region_coef),
+        effect_minus_base = fitted_effect - fitted_effect[Region == base_levels$Region]
+    ) %>%
+    arrange(g)
+```
+
+The driver-age table and the interaction table. The model has no separate
+driver-age term, yet the representation has both. The plot stops at age 90:
+beyond it the data are sparse and the smooths extrapolate.
+
+```{r age-plots, fig.width=9, fig.height=3.8}
+bind_rows(
+    tables$DrivAge %>%
+        transmute(table = "DrivAge table", DrivAge, r),
+    tables$`DrivAge:VehGas` %>%
+        filter(VehGas == "Diesel") %>%
+        transmute(table = "DrivAge:VehGas table, Diesel column", DrivAge, r)
+) %>%
+    filter(DrivAge <= 90) %>%
+    ggplot(aes(DrivAge, r)) +
+    geom_hline(yintercept = 1, colour = "grey60") +
+    geom_line() +
+    facet_wrap(~ table, scales = "free_y") +
+    labs(y = "factor")
+```
+
+# 5. The rating plan recapitulates the model
+
+Rate every policy by table lookup and compare with the model's own prediction.
+
+```{r fidelity}
+policies = freq %>% mutate(Exposure = 1)
+y_model  = predict_link(fit, policies)
+
+rated = rate_from_tables(tables, policies)
+
+c(
+    policies          = nrow(policies),
+    max_abs_log_error = max(abs(rated$y_tables - y_model)),
+    max_rel_error     = max(abs(rated$rate_tables / exp(y_model) - 1))
+)
+```
+
+Without the interaction table the plan is no longer exact. Each policy's error
+is its entry in the omitted table, so the error is zero for every policy with
+driver age or fuel at base, and the largest errors sit at the oldest ages,
+where the smooths extrapolate.
+
+```{r main-effects-only}
+rated_main = rate_from_tables(tables[names(tables) != "DrivAge:VehGas"], policies)
+
+err = abs(rated_main$y_tables - y_model)
+
+c(
+    max_abs_log_error          = max(err),
+    max_abs_log_error_to_age_90 = max(err[policies$DrivAge <= 90]),
+    share_of_policies_exact    = mean(err < 1e-12)
+)
+```
+
+# 6. Ten biased mixes
+
+The model stays fixed. Each mix is a biased resample of the book, tilted at
+random on driver age, fuel, bonus-malus and area. On each mix we compute
+
+- the base-anchored tables, and
+- the conventional partial relativities: the model's average prediction over
+  the mix with one variable set to a level, divided by the same average with
+  that variable at base.
+
+## The mixes
+
+```{r mixes}
+set.seed(2026)
+
+n_mixes  = 10
+mix_size = 10000
+
+z = function(x) as.numeric(scale(x))
+
+tilt = cbind(
+    age    = z(policies$DrivAge),
+    diesel = as.numeric(policies$VehGas == "Diesel") - mean(policies$VehGas == "Diesel"),
+    bonus  = z(policies$BonusMalus),
+    area   = z(as.integer(policies$Area))
+)
+tilt_sd = c(age = 1, diesel = 2, bonus = 0.5, area = 0.5)
+
+mixes = lapply(seq_len(n_mixes), function(m) {
+    theta = rnorm(ncol(tilt), sd = tilt_sd)
+    policies %>%
+        mutate(.w = exp(as.numeric(tilt %*% theta))) %>%
+        slice_sample(n = mix_size, weight_by = .w, replace = TRUE) %>%
+        select(-.w)
+})
+names(mixes) = sprintf("mix_%02d", seq_len(n_mixes))
+
+mix_summary = bind_rows(c(list(full_book = policies), mixes), .id = "mix") %>%
+    group_by(mix) %>%
+    summarise(
+        policies       = n(),
+        mean_age       = mean(DrivAge),
+        share_under_25 = mean(DrivAge < 25),
+        share_diesel   = mean(VehGas == "Diesel"),
+        mean_bonus     = mean(BonusMalus),
+        share_area_EF  = mean(Area %in% c("E", "F"))
+    )
+
+mix_summary
+```
+
+## Partial relativities
+
+```{r partial-relativity}
+#' Partial relativity of `vars` over a book
+#'
+#' For each cell x_S: set the variables in `vars` to x_S for every policy in
+#' `book`, average the model's predicted rate, and divide by the same average
+#' with `vars` at base. Unlike g_S(), this depends on the book.
+#'
+#' @param book    Policies to average over. Set any offset variable to its base
+#'                value first (e.g. Exposure = 1).
+#' @param weights Optional weights for the average, one per policy.
+#'
+#' @return A tibble: the columns in `vars`, `pd` (average predicted rate),
+#'         `r` (relativity to the base cell) and `g = log(r)`.
+partial_relativity = function(
+    model,
+    vars,
+    base,
+    book,
+    levels = NULL,
+    weights = NULL,
+    predict_fun = predict_link,
+    max_rows = 2e6
+) {
+    vars   = unique(as.character(vars))
+    needed = model_vars(model)
+    if (is.null(weights)) weights = rep(1, nrow(book))
+
+    # Cells to tabulate, always including the base level of each variable
+    table_levels = lapply(
+        stats::setNames(vars, vars),
+        function(v) {
+            vals = if (!is.null(levels[[v]])) levels[[v]] else default_levels(book[[v]])
+            sort(unique(cast_like(c(base[[v]], vals), book[[v]], v)))
+        }
+    )
+    grid = tidyr::expand_grid(!!!table_levels)
+
+    others = book[setdiff(needed, vars)]
+
+    # Average prediction for each cell, a few cells at a time to bound memory
+    per_batch = max(1, floor(max_rows / nrow(book)))
+    batches   = split(seq_len(nrow(grid)), ceiling(seq_len(nrow(grid)) / per_batch))
+
+    pd = numeric(nrow(grid))
+    for (cells in batches) {
+        stacked = tidyr::expand_grid(
+            dplyr::mutate(grid[cells, , drop = FALSE], .cell = cells),
+            dplyr::mutate(others, .w = weights)
+        )
+        stacked$.mu = exp(predict_fun(model, stacked[needed]))
+        avg = stacked %>%
+            dplyr::group_by(.cell) %>%
+            dplyr::summarise(pd = sum(.w * .mu) / sum(.w))
+        pd[avg$.cell] = avg$pd
+    }
+
+    # Relativity to the base cell
+    at_base = Reduce(
+        `&`,
+        lapply(vars, function(v) as.character(grid[[v]]) == as.character(base[[v]]))
+    )
+
+    grid$pd = pd
+    grid$r  = pd / pd[at_base]
+    grid$g  = log(grid$r)
+    grid
+}
+```
+
+## Both quantities on every mix
+
+A common grid of levels, so every mix is tabulated at the same cells.
+
+```{r both-on-every-mix}
+grids = list(
+    DrivAge    = seq(18, 90, by = 2),
+    VehGas     = levels(freq$VehGas),
+    VehAge     = 0:20,
+    BonusMalus = seq(50, 120, by = 5),
+    Area       = levels(freq$Area),
+    Region     = levels(freq$Region)
+)
+
+long = function(tab, v, m) {
+    tibble(mix = m, variable = v, level = as.character(tab[[v]]), g = tab$g)
+}
+
+# Base-anchored tables, with each mix passed in as `data`
+anchored = map_dfr(names(mixes), function(m) {
+    map_dfr(names(grids), function(v) {
+        long(g_S(fit, v, base_levels, mixes[[m]], levels = grids), v, m)
+    })
+})
+
+# Partial relativities, averaged over each mix
+partial = map_dfr(names(mixes), function(m) {
+    map_dfr(names(grids), function(v) {
+        long(partial_relativity(fit, v, base_levels, mixes[[m]], levels = grids), v, m)
+    })
+})
+```
+
+## Stability
+
+For each variable: the largest spread across the ten mixes, over all levels,
+on the log scale. `partial_spread_pct` is the same spread as a percentage
+difference in the factor.
+
+```{r stability}
+spread = function(d) {
+    d %>%
+        group_by(variable, level) %>%
+        summarise(range = max(g) - min(g), .groups = "drop") %>%
+        group_by(variable) %>%
+        summarise(spread = max(range))
+}
+
+stability = spread(anchored) %>%
+    rename(anchored_spread = spread) %>%
+    left_join(spread(partial) %>% rename(partial_spread = spread), by = "variable") %>%
+    mutate(partial_spread_pct = 100 * (exp(partial_spread) - 1)) %>%
+    arrange(desc(partial_spread))
+
+stability
+```
+
+The partial relativities should move only for the two variables that share a
+model term, `DrivAge` and `VehGas`. For the others they should coincide with
+the base-anchored tables on every mix.
+
+```{r partial-vs-anchored}
+inner_join(
+    anchored %>% rename(g_anchored = g),
+    partial  %>% rename(g_partial  = g),
+    by = c("mix", "variable", "level")
+) %>%
+    group_by(variable) %>%
+    summarise(max_abs_difference = max(abs(g_partial - g_anchored))) %>%
+    arrange(desc(max_abs_difference))
+```
+
+## Pictures
+
+Driver age: ten partial-relativity curves, one per mix, against the single
+base-anchored table.
+
+```{r plot-age, fig.width=8, fig.height=4.5}
+mix_info = mix_summary %>% select(mix, share_diesel, mean_age)
+
+partial %>%
+    filter(variable == "DrivAge") %>%
+    mutate(DrivAge = as.numeric(level)) %>%
+    left_join(mix_info, by = "mix") %>%
+    ggplot(aes(DrivAge, exp(g))) +
+    geom_line(aes(group = mix, colour = share_diesel), linewidth = 0.6) +
+    geom_line(
+        data = anchored %>%
+            filter(variable == "DrivAge", mix == names(mixes)[1]) %>%
+            mutate(DrivAge = as.numeric(level)),
+        colour = "black", linewidth = 1, linetype = "dashed"
+    ) +
+    scale_colour_viridis_c(labels = scales::percent) +
+    labs(
+        title    = "Driver age: partial relativities by mix (colour) and the base-anchored table (dashed)",
+        y        = "factor relative to age 40",
+        colour   = "Diesel share\nof the mix"
+    ) +
+    theme(plot.title = element_text(size = 11))
+```
+
+Fuel: the Diesel partial relativity on each mix against that mix's average
+driver age, with the base-anchored entry as a horizontal line. The anchored
+entry is the Diesel factor at the base driver age. The rest of the Diesel
+effect is in the `DrivAge:VehGas` table, which is why a partial relativity,
+which averages that table over the mix's ages, sits above the line and drifts
+with the mix.
+
+```{r plot-fuel, fig.width=7, fig.height=4}
+partial %>%
+    filter(variable == "VehGas", level == "Diesel") %>%
+    left_join(mix_info, by = "mix") %>%
+    ggplot(aes(mean_age, exp(g))) +
+    geom_hline(
+        yintercept = tables$VehGas$r[tables$VehGas$VehGas == "Diesel"],
+        linetype = "dashed"
+    ) +
+    geom_point(size = 2.5) +
+    labs(
+        title = "Diesel: partial relativity by mix (points) and the base-anchored entry (dashed)",
+        x     = "average driver age of the mix",
+        y     = "Diesel factor relative to Regular"
+    ) +
+    theme(plot.title = element_text(size = 11))
+```
+
+Bonus-malus, a variable with no interaction: the ten partial-relativity curves
+and the base-anchored table lie on top of one another.
+
+```{r plot-bonus, fig.width=7, fig.height=4}
+partial %>%
+    filter(variable == "BonusMalus") %>%
+    mutate(BonusMalus = as.numeric(level)) %>%
+    ggplot(aes(BonusMalus, exp(g))) +
+    geom_line(aes(group = mix), colour = "steelblue", linewidth = 0.6) +
+    geom_line(
+        data = anchored %>%
+            filter(variable == "BonusMalus", mix == names(mixes)[1]) %>%
+            mutate(BonusMalus = as.numeric(level)),
+        colour = "black", linewidth = 1, linetype = "dashed"
+    ) +
+    labs(
+        title = "Bonus-malus: partial relativities by mix (blue) and the base-anchored table (dashed)",
+        y     = "factor relative to bonus-malus 50"
+    ) +
+    theme(plot.title = element_text(size = 11))
+```

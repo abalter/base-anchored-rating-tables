@@ -1,0 +1,10 @@
+# Quarto build output
+.quarto/
+_book/
+*_files/
+
+# Office lock files
+~$*
+
+*:Zone.Identifier
+.Rproj.user
