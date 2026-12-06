@@ -1,10 +1,43 @@
-# Quarto build output
-.quarto/
-_book/
+# ---- R session files ----
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+Rplots.pdf
+
+# ---- R Markdown / Quarto build products ----
+/.quarto/
+*_cache/
 *_files/
+*.nb.html
+*.html
+*.knit.md
+*.utf8.md
 
-# Office lock files
-~$*
+# Word and PDF renders of the paper. Remove these two lines if you want the
+# rendered paper tracked alongside its source.
+paper-draft.docx
+paper-draft.pdf
 
-*:Zone.Identifier
-.Rproj.user
+# ---- LaTeX intermediates (from PDF renders) ----
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# ---- Data ----
+# The dataset comes from the CASdatasets package, so a local export is not
+# kept in the repository.
+freMTPL2freq.csv
+
+# ---- Editors and operating systems ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
