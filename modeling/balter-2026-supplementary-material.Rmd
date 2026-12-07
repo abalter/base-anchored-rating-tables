@@ -1,7 +1,8 @@
 ---
 title: "Base-anchored tables on freMTPL2freq"
 output:
-    html_notebook: default
+  pdf_document: default
+  html_notebook: default
 ---
 
 One model, fitted once. From it we build the base-anchored tables, check that
