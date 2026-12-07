@@ -7,6 +7,7 @@
   title = {A Practitioner's Guide to Generalized Linear Models},
   year = {2007},
   month = feb,
+  edition = {3},
   note = {Third edition, color version}
 }
 
@@ -87,7 +88,7 @@
   author = {Lengerich, Benjamin and Tan, Sarah and Chang, Chun-Hao and Hooker, Giles and Caruana, Rich},
   title = {Purifying Interaction Effects with the Functional {ANOVA}: An Efficient Algorithm for Recovering Identifiable Additive Models},
   booktitle = {Proceedings of the Twenty Third International Conference on Artificial Intelligence and Statistics},
-  series = {Proceedings of Machine Learning Research},
+  series = {{Proceedings of Machine Learning Research}},
   volume = {108},
   pages = {2402--2412},
   year = {2020},
@@ -98,7 +99,7 @@
   author = {Sundararajan, Mukund and Najmi, Amir},
   title = {The Many Shapley Values for Model Explanation},
   booktitle = {Proceedings of the 37th International Conference on Machine Learning},
-  series = {Proceedings of Machine Learning Research},
+  series = {{Proceedings of Machine Learning Research}},
   volume = {119},
   pages = {9269--9278},
   year = {2020},
@@ -116,10 +117,12 @@
 }
 
 @manual{naic2025modelreview,
-  author = {{National Association of Insurance Commissioners}},
-  title  = {NAIC Model Review Manual},
-  year   = {2025},
-  note   = {Adopted by the Casualty Actuarial and Statistical (C) Task Force, November 4, 2025}
+  author  = {{National Association of Insurance Commissioners}},
+  title   = {{NAIC} Model Review Manual},
+  edition = {Adopted by the Casualty Actuarial and Statistical (C) Task Force, November 4, 2025},
+  year    = {2025},
+  url     = {https://content.naic.org/sites/default/files/inline-files/NAIC%20Model%20Review%20Manual__%20adopted%20by%20CASTF%2011.04.25_0.pdf},
+  urldate = {2026-12-05}
 }
 
 @misc{naic2011stateinsurance,
@@ -132,21 +135,23 @@
   urldate      = {2026-12-04}
 }
 
-@book {sobol1969,
-AUTHOR = {{{\cyr{T}}sobol{\cprime}, I. M.}},
-TITLE = {Mnogomernye kvadraturnye formuly i funktsii {K}haara},
-PUBLISHER = {Izdat. “Nauka”, Moscow},
-YEAR = {1969},
-PAGES = {288}
-} 
+@book{sobol1969,
+  author    = {Sobol', I. M.},
+  title     = {Mnogomernye kvadraturnye formuly i funktsii {K}haara},
+  publisher = {Nauka},
+  address   = {Moscow},
+  year      = {1969},
+  pages     = {288},
+  langid    = {russian}
+}
 
-@manual{dutang2024casdatasets,
-  author  = {Dutang, Christophe and Charpentier, Arthur},
-  title   = {{CASdatasets}: Insurance Datasets},
-  year    = {2024},
-  note    = {R package version 1.2-0},
-  doi     = {10.57745/P0KHAG},
-  url     = {https://doi.org/10.57745/P0KHAG}
+@misc{dutang2024casdatasets,
+  author       = {Dutang, Christophe and Charpentier, Arthur},
+  title        = {{CASdatasets}: Insurance Datasets},
+  year         = {2024},
+  howpublished = {R package version 1.2-0},
+  doi          = {10.57745/P0KHAG},
+  url          = {https://doi.org/10.57745/P0KHAG}
 }
 
 @misc{noll2020casestudy,
@@ -171,10 +176,44 @@ PAGES = {288}
 
 @misc{balter2026basetables,
   author       = {Balter, Ariel},
-  title        = {base-anchored-rating-tables: Code and Supplementary Analysis for ``{A} Base-Anchored Representation of Fitted Loss Models''},
+  title        = {{base-anchored-rating-tables}: Code and Supplementary Analysis for ``{A} Base-Anchored Representation of Fitted Loss Models''},
   year         = {2026},
   howpublished = {GitHub repository},
   url          = {https://github.com/abalter/base-anchored-rating-tables},
   note         = {Version 1.0.0},
   urldate      = {2026-12-05}
 }
+
+@inproceedings{hiabu2023unifying,
+  author    = {Hiabu, Munir and Meyer, Joseph T. and Wright, Marvin N.},
+  title     = {Unifying Local and Global Model Explanations by Functional Decomposition of Low Dimensional Structures},
+  booktitle = {Proceedings of The 26th International Conference on Artificial Intelligence and Statistics},
+  series    = {{Proceedings of Machine Learning Research}},
+  volume    = {206},
+  pages     = {7040--7060},
+  year      = {2023},
+  url       = {https://proceedings.mlr.press/v206/hiabu23a.html}
+}
+
+@article{goldstein2015peeking,
+  author  = {Goldstein, Alex and Kapelner, Adam and Bleich, Justin and Pitkin, Emil},
+  title   = {Peeking Inside the Black Box: Visualizing Statistical Learning with Plots of Individual Conditional Expectation},
+  journal = {Journal of Computational and Graphical Statistics},
+  volume  = {24},
+  number  = {1},
+  pages   = {44--65},
+  year    = {2015},
+  doi     = {10.1080/10618600.2014.907095}
+}
+
+@inproceedings{bordt2023shapley,
+  author    = {Bordt, Sebastian and {von Luxburg}, Ulrike},
+  title     = {From {Shapley} Values to Generalized Additive Models and Back},
+  booktitle = {Proceedings of The 26th International Conference on Artificial Intelligence and Statistics},
+  series    = {{Proceedings of Machine Learning Research}},
+  volume    = {206},
+  pages     = {709--745},
+  year      = {2023},
+  url       = {https://proceedings.mlr.press/v206/bordt23a.html}
+}
+

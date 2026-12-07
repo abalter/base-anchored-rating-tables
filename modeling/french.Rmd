@@ -11,6 +11,7 @@ when the book changes while conventional partial relativities do.
 ```{r setup, message=FALSE, warning=FALSE}
 library(tidyverse)
 library(mgcv)
+library(patchwork)
 
 source("g_S.R")   # g_S(), rate_from_tables(), predict_link(), model_vars(), ...
 
@@ -459,7 +460,8 @@ base-anchored table.
 ```{r plot-age, fig.width=8, fig.height=4.5}
 mix_info = mix_summary %>% select(mix, share_diesel, mean_age)
 
-partial %>%
+drv_age_plot = 
+  partial %>%
     filter(variable == "DrivAge") %>%
     mutate(DrivAge = as.numeric(level)) %>%
     left_join(mix_info, by = "mix") %>%
@@ -477,7 +479,9 @@ partial %>%
         y        = "factor relative to age 40",
         colour   = "Diesel share\nof the mix"
     ) +
-    theme(plot.title = element_text(size = 11))
+    theme(plot.title = element_text(size = 11)) +
+  guides(colour = guide_colourbar(barwidth = 10, barheight = 0.6))
+drv_age_plot
 ```
 
 Fuel: the Diesel partial relativity on each mix against that mix's average
@@ -509,7 +513,8 @@ Bonus-malus, a variable with no interaction: the ten partial-relativity curves
 and the base-anchored table lie on top of one another.
 
 ```{r plot-bonus, fig.width=7, fig.height=4}
-partial %>%
+bonus_malus_plot = 
+  partial %>%
     filter(variable == "BonusMalus") %>%
     mutate(BonusMalus = as.numeric(level)) %>%
     ggplot(aes(BonusMalus, exp(g))) +
@@ -525,4 +530,34 @@ partial %>%
         y     = "factor relative to bonus-malus 50"
     ) +
     theme(plot.title = element_text(size = 11))
+bonus_malus_plot
 ```
+
+```{r}
+drv_age_plot = drv_age_plot +
+    labs(
+        title  = NULL,
+        x      = "Driver age",
+        y      = "Factor relative to age 40",
+        colour = "Diesel share of the mix"
+    )
+
+bonus_malus_plot = bonus_malus_plot +
+    labs(
+        title = NULL,
+        x     = "Bonus-malus",
+        y     = "Factor relative to bonus-malus 50"
+    )
+
+mix_plot = (drv_age_plot + bonus_malus_plot) +
+    plot_layout(guides = "collect") &
+    theme(legend.position = "bottom")
+
+mix_plot
+
+# ggsave(
+#     "figures/mix-independence.png", mix_plot,
+#     width = 6.5, height = 3.4, units = "in", dpi = 300
+# )
+```
+
