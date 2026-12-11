@@ -173,6 +173,15 @@
 \@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
 \floatname{codelisting}{Listing}
 \newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\AtBeginDocument{\renewcommand*{\proofname}{Proof}}
+\newtheorem*{remark}{Remark}
+\newtheorem*{solution}{Solution}
+\newtheorem{refremark}{Remark}[section]
+\newtheorem{refsolution}{Solution}[section]
 \makeatother
 \makeatletter
 \makeatother
@@ -203,7 +212,7 @@
 \makeatother
 \subtitle{Rating Tables from Any Model}
 \author{Ariel Balter}
-\date{December 7, 2026}
+\date{December 11, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -547,8 +556,8 @@ all of the requirements of a set of rating tables.
 
 In \hyperref[sec-appendix-a]{Appendix A} we introduce operators that
 allow us to represent the formula simply as
-\(g_S = \mathbb{B}_{-S}\Delta_S\, y\) and prove the result in general,
-for any function, in just a few lines.
+\(g_S = \mathbb{B}_{-S}\Delta_S\, y\) and prove the result in general
+(Theorem~\ref{thm-anchored}), for any function, in just a few lines.
 
 Readers familiar with functional ANOVA or explainable machine learning
 will recognize the structure of Equation~\ref{eq-key}: an
@@ -1135,7 +1144,7 @@ how the other variable is distributed in the book.
 
 \centering{
 
-\pandocbounded{\includegraphics[keepaspectratio]{figures/mix-independence.png}}
+\pandocbounded{\includegraphics[keepaspectratio]{figures/mix_independence.png}}
 
 }
 
@@ -1413,7 +1422,10 @@ section we state and prove it for an arbitrary function
 \(y(\mathbf{x})\). If \(y\) is a log-link model the tables multiply; if
 \(y\) is on the identity scale they add.
 
-\textbf{Theorem.} Let \(y(\mathbf{x})\) be any function of
+\begin{theorem}[Anchored
+Decomposition]\protect\hypertarget{thm-anchored}{}\label{thm-anchored}
+
+Let \(y(\mathbf{x})\) be any function of
 \(\mathbf{x} = (x_1, \dots, x_p)\) and let \(\mathbf{b}\) be a base
 cell. For each set of variables \(S \subseteq [p]\) define
 
@@ -1439,6 +1451,8 @@ Then
 
 and the \(g_S\) are the only functions with these three properties.
 
+\end{theorem}
+
 The motivation is the quantity a rating plan has to deliver: the change
 from the base policy to a given policy,
 \(y(\mathbf{x}) - y(\mathbf{b})\), broken into increments that each
@@ -1446,8 +1460,9 @@ belong to a specific set of variables.
 
 \subsection{Operators}\label{operators}
 
-To prove the theorem, we will use methods and notation from the
-literature on functional decomposition, especially Kuo et al. (2010).
+To prove Theorem~\ref{thm-anchored}, we will use methods and notation
+from the literature on functional decomposition, especially Kuo et al.
+(2010).
 
 Define two operators on any function \(F(\mathbf{x})\):
 
@@ -1553,6 +1568,7 @@ nonempty set of variables. These increments are the tables:
 
 \subsection{Proof of the Theorem}\label{proof-of-the-theorem}
 
+\begin{proof}
 \textbf{There is only one candidate.} Suppose tables \(g_{S'}\) exist
 with the three properties,\footnote{We index the sum by \(S'\) because
   \(S\) is about to be used for the one table we isolate.} so that
@@ -1615,10 +1631,13 @@ where \(R\) is the set of variables in \(S\) left alone. Since
 
 \[ g_S(\mathbf{x}_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, \mathbb{B}_{-R}\, y \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) , \]
 
-which is Equation~\ref{eq-general}. To see how the \(g_S\) relate to the
-\(f_T\), substitute \(y = \sum_{T \in \mathcal{T}} f_T\). By linearity
-the operators act on one term at a time; \(\Delta_S f_T = 0\) unless
-\(S \subseteq T\), and \(\mathbb{B}_j f_T = f_T\) for \(j \notin T\). So
+which is Equation~\ref{eq-general}.
+\end{proof}
+
+To see how the \(g_S\) relate to the \(f_T\), substitute
+\(y = \sum_{T \in \mathcal{T}} f_T\). By linearity the operators act on
+one term at a time; \(\Delta_S f_T = 0\) unless \(S \subseteq T\), and
+\(\mathbb{B}_j f_T = f_T\) for \(j \notin T\). So
 
 \begin{equation}\phantomsection\label{eq-recipe-terms}{ g_S \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S} \mathbb{B}_{T \smallsetminus S}\,\Delta_S\, f_T \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S}\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}) . }\end{equation}
 

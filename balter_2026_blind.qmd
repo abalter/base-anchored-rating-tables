@@ -397,7 +397,7 @@ The base-anchored tables are the same on every resample, since no book enters @e
 
 This is the pattern the term structure predicts. With a log link, a variable that shares no term with any other contributes a factor that comes out of the average and cancels in the ratio. Driver age and fuel share a term, so the average does not factor, and the result depends on how the other variable is distributed in the book.
 
-![Partial relativities on ten biased resamples (thin lines) and the base-anchored table (dashed). Left: driver age, which shares a model term with fuel. Right: bonus-malus, which shares none.](figures/mix-independence.png){#fig-example-mix}
+![Partial relativities on ten biased resamples (thin lines) and the base-anchored table (dashed). Left: driver age, which shares a model term with fuel. Right: bonus-malus, which shares none.](figures/mix_independence.png){#fig-example-mix}
 
 The example shows what the representation does with a fitted model. It says nothing about whether this model is the right one for these data.
 

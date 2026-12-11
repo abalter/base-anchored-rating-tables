@@ -67,7 +67,6 @@
 
 
 \usepackage{longtable,booktabs,array}
-\newcounter{none} % for unnumbered tables
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -184,13 +183,8 @@
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
-% fallback for those not using the hyperref driver hyperxmp:
-\makeatletter
-\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
-\makeatother
 \hypersetup{
   pdftitle={A Base-Anchored Representation of Fitted Loss Models},
-  pdfauthor={Ariel Balter},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -207,7 +201,7 @@
 }
 \makeatother
 \subtitle{Rating Tables from Any Model}
-\author{Ariel Balter}
+\author{}
 \date{December 7, 2026}
 \begin{document}
 \maketitle
@@ -517,8 +511,7 @@ requirements 1-3, i.e.
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \item
-  Fidelity:
-  \begin{equation}\protect\phantomsection\label{eq-model-from-g}{
+  Fidelity: \begin{equation}\phantomsection\label{eq-model-from-g}{
    y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(\mathbf{x}_T) = \sum_{S \subseteq [p]} g_S(\mathbf{x}_S),
    }\end{equation}
 
@@ -538,7 +531,7 @@ requirements 1-3, i.e.
 then this representation is unique, and the functions \(g_S\), which are
 log rate relativities, can be calculated from the model as follows:
 
-\begin{equation}\protect\phantomsection\label{eq-key}{
+\begin{equation}\phantomsection\label{eq-key}{
 g_S(\mathbf{x}_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
 }\end{equation}
 
@@ -563,13 +556,13 @@ distinguishes decompositions of this kind is how the variables outside
 the subset are treated. In the functional ANOVA decomposition, in
 partial dependence, and in Shapley values as usually computed, they are
 averaged over a population. The closest relative is the decomposition of
-Hiabu et al. (2023, Theorem 2.2), which has the form of
+Hiabu, Meyer, and Wright (2023, Theorem 2.2), which has the form of
 Equation~\ref{eq-key} with each base-cell evaluation
 \(y(\mathbf{x}_R, \mathbf{b}_{-R})\) replaced by an average of \(y\)
 over the marginal distribution of the variables outside \(R\). Its main
 effects are partial dependence functions less the intercept, and
-interventional SHAP values are weighted sums of its components. {Bordt
-and von Luxburg} (2023) show that every such decomposition is the Möbius
+interventional SHAP values are weighted sums of its components. Bordt
+and von Luxburg (2023) show that every such decomposition is the Möbius
 transform of a value function. Here the variables outside the subset are
 set to the base cell instead. This is the \emph{anchored decomposition}
 of numerical analysis (Sobol' 1969; Kuo et al. 2010), and its value
@@ -633,9 +626,9 @@ isolated increments that can be individually examined and critiqued.
 Each table is looked up by its own variables alone, and the tables
 combine in any order to give the rate.
 
-Hiabu et al. (2023) call this property \emph{global}, and reserve
-\emph{local} for explanations, such as SHAP values, that depend on the
-whole observation.
+Hiabu, Meyer, and Wright (2023) call this property \emph{global}, and
+reserve \emph{local} for explanations, such as SHAP values, that depend
+on the whole observation.
 
 \subsection{Base Neutrality}\label{base-neutrality}
 
@@ -736,7 +729,7 @@ y(\mathbf{x})=\sum_{T\in\mathcal{T}}f_T(\mathbf{x}_T),
 where the constant is indexed by \(T=\emptyset\), the tables can also be
 written as
 
-\begin{equation}\protect\phantomsection\label{eq-termwise}{
+\begin{equation}\phantomsection\label{eq-termwise}{
 g_S(\mathbf{x}_S)
 =
 \sum_{\substack{T\in\mathcal{T}\\T\supseteq S}}
@@ -748,9 +741,10 @@ Every model term containing \(S\) can contribute to its table. Terms not
 containing \(S\) cancel under differencing. Consequently, a table can be
 nonzero only if its variable set is contained in some model term. The
 result is an upper bound on which tables are needed; cancellations can
-make additional tables zero. Hiabu et al. (2023, Corollary 2.4) give the
-same term-wise form for their averaged decomposition and use it to
-compute the decomposition of a tree ensemble one tree at a time.
+make additional tables zero. Hiabu, Meyer, and Wright (2023, Corollary
+2.4) give the same term-wise form for their averaged decomposition and
+use it to compute the decomposition of a tree ensemble one tree at a
+time.
 
 For example, if
 
@@ -760,7 +754,7 @@ y=f_0+f_1(x_1)+f_2(x_2)+f_{12}(x_1,x_2),
 
 then
 
-\begin{equation}\protect\phantomsection\label{eq-term-example}{
+\begin{equation}\phantomsection\label{eq-term-example}{
 \begin{aligned}
 g_0&=f_0+f_1(b_1)+f_2(b_2)+f_{12}(b_1,b_2),\\
 g_1(x_1)&=f_1(x_1)-f_1(b_1)
@@ -801,7 +795,7 @@ columns belonging to variable \(i\) as \(z_{i,k}(x_i)\), \(k \in K_i\).
 A categorical variable may contribute several columns, depending on its
 coding, while a numeric variable entering linearly contributes one.
 
-\begin{equation}\protect\phantomsection\label{eq-general-glm}{
+\begin{equation}\phantomsection\label{eq-general-glm}{
 y(\mathbf{x}) = \beta_0 + \sum_{\substack{T \in \mathcal{T} \\ T \neq \emptyset}} \; \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in T} z_{i,k_i}(x_i),
 \qquad K_T = \prod_{i \in T} K_i .
 }\end{equation}
@@ -812,7 +806,7 @@ product of columns. For a main effect, \(\mathbf{k}\) is a single column
 index. A product the model omits has coefficient zero. The constant is
 \(f_\emptyset = \beta_0\), and a single nonconstant term is
 
-\begin{equation}\protect\phantomsection\label{eq-glm-term}{
+\begin{equation}\phantomsection\label{eq-glm-term}{
 f_T(\mathbf{x}_T) = \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in T} z_{i,k_i}(x_i) .
 }\end{equation}
 
@@ -824,13 +818,13 @@ is at its base level. It is a number determined by the coding, and
 should not be confused with the base level \(b_i\) itself. Setting the
 variables of \(T\) outside \(R \subseteq T\) to base gives
 
-\begin{equation}\protect\phantomsection\label{eq-glm-base}{
+\begin{equation}\phantomsection\label{eq-glm-base}{
 f_T(\mathbf{x}_R, \mathbf{b}_{T \smallsetminus R}) = \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in R} z_{i,k_i}(x_i) \prod_{j \in T \smallsetminus R} c_{j,k_j} .
 }\end{equation}
 
 Substituting into Equation~\ref{eq-key} gives, for nonempty \(S\),
 
-\begin{equation}\protect\phantomsection\label{eq-glm-g}{
+\begin{equation}\phantomsection\label{eq-glm-g}{
 g_S(\mathbf{x}_S) = \sum_{\substack{T \in \mathcal{T} \\ T \supseteq S}} \; \sum_{R \subseteq S} (-1)^{|S| - |R|} \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in R} z_{i,k_i}(x_i) \prod_{j \in T \smallsetminus R} c_{j,k_j} .
 }\end{equation}
 
@@ -838,7 +832,7 @@ Every piece of this sum has \(R \subseteq S \subseteq T\): the first
 inclusion comes from the inner sum and the second from the outer sum.
 The constant is the model evaluated at the base cell,
 
-\begin{equation}\protect\phantomsection\label{eq-glm-g0}{
+\begin{equation}\phantomsection\label{eq-glm-g0}{
 g_\emptyset = y(\mathbf{b}) = \beta_0 + \sum_{\substack{T \in \mathcal{T} \\ T \neq \emptyset}} \; \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{j \in T} c_{j,k_j} .
 }\end{equation}
 
@@ -855,7 +849,7 @@ Equation~\ref{eq-glm-g} the last product vanishes unless
 Together with \(R \subseteq S \subseteq T\) this forces \(R = S = T\).
 The one surviving piece has sign \(+1\) and contains no base values, so
 
-\begin{equation}\protect\phantomsection\label{eq-glm-result}{
+\begin{equation}\phantomsection\label{eq-glm-result}{
 g_S(\mathbf{x}_S) = f_S(\mathbf{x}_S) = \sum_{\mathbf{k} \in K_S} \beta_{S,\mathbf{k}} \prod_{i \in S} z_{i,k_i}(x_i)
 }\end{equation}
 
@@ -993,8 +987,8 @@ Each is an instance of zero coded base values.
 
 We illustrate the construction on \texttt{freMTPL2freq}, a public
 dataset of 677,991 French motor third-party liability policies (Dutang
-and Charpentier 2024; Noll et al. 2020). The full analysis, with code,
-is in the supplementary material (Balter 2026).
+and Charpentier 2024; Noll, Salzmann, and Wüthrich 2020). The full
+analysis, with code, is in the supplementary material.
 
 \subsection{Model and base cell}\label{model-and-base-cell}
 
@@ -1140,7 +1134,7 @@ how the other variable is distributed in the book.
 
 \centering{
 
-\pandocbounded{\includegraphics[keepaspectratio]{figures/mix-independence.png}}
+\pandocbounded{\includegraphics[keepaspectratio]{figures/mix_independence.png}}
 
 }
 
@@ -1281,17 +1275,17 @@ separate question for future work.
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
 
-\protect\phantomsection\label{refs}
-\begin{CSLReferences}{1}{1}
+\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
 \bibitem[\citeproctext]{ref-aaa1980riskclassification}
-American Academy of Actuaries. 1980. \emph{Risk Classification Statement
-of Principles}. American Academy of Actuaries.
+American Academy of Actuaries. 1980. {``Risk Classification Statement of
+Principles.''} American Academy of Actuaries.
 \url{https://actuary.org/wp-content/uploads/2025/05/journal_1980.pdf}.
 
 \bibitem[\citeproctext]{ref-anderson2007guide}
 Anderson, Duncan, Sholom Feldblum, Claudine Modlin, Doris Schirmacher,
-Ernesto Schirmacher, and Neeza Thandi. 2007. \emph{A Practitioner's
-Guide to Generalized Linear Models}. 3rd ed.
+Ernesto Schirmacher, and Neeza Thandi. 2007. {``A Practitioner's Guide
+to Generalized Linear Models.''}
 
 \bibitem[\citeproctext]{ref-bailey1960twostudies}
 Bailey, Robert A., and LeRoy J. Simon. 1960. {``Two Studies in
@@ -1299,18 +1293,12 @@ Automobile Insurance Ratemaking.''} \emph{Proceedings of the Casualty
 Actuarial Society} 47: 1--19.
 \url{https://www.casact.org/sites/default/files/database/proceed_proceed60_60001.pdf}.
 
-\bibitem[\citeproctext]{ref-balter2026basetables}
-Balter, Ariel. 2026. \emph{{base-anchored-rating-tables}: Code and
-Supplementary Analysis for {``{A} Base-Anchored Representation of Fitted
-Loss Models''}}. GitHub repository.
-\url{https://github.com/abalter/base-anchored-rating-tables}.
-
 \bibitem[\citeproctext]{ref-bordt2023shapley}
-{Bordt, Sebastian, and Ulrike von Luxburg}. 2023. {``From {Shapley}
-Values to Generalized Additive Models and Back.''} \emph{Proceedings of
-the 26th International Conference on Artificial Intelligence and
-Statistics}, {Proceedings of Machine Learning Research}, vol. 206:
-709--45. \url{https://proceedings.mlr.press/v206/bordt23a.html}.
+Bordt, Sebastian, and Ulrike von Luxburg. 2023. {``From {Shapley} Values
+to Generalized Additive Models and Back.''} In \emph{Proceedings of the
+26th International Conference on Artificial Intelligence and
+Statistics}, 206:709--45. {Proceedings of Machine Learning Research}.
+\url{https://proceedings.mlr.press/v206/bordt23a.html}.
 
 \bibitem[\citeproctext]{ref-ca2026priorapproval}
 California Department of Insurance. 2026. \emph{Prior Approval Rate
@@ -1324,8 +1312,8 @@ Challenges}. CAS Monograph Series 16. Casualty Actuarial Society.
 \url{https://www.casact.org/publications-research/publications/flagship-publications/cas-monographs/monograph-no-16}.
 
 \bibitem[\citeproctext]{ref-dutang2024casdatasets}
-Dutang, Christophe, and Arthur Charpentier. 2024. \emph{{CASdatasets}:
-Insurance Datasets}. R package version 1.2-0.
+Dutang, Christophe, and Arthur Charpentier. 2024. {``{CASdatasets}:
+Insurance Datasets.''} R package version 1.2-0.
 \url{https://doi.org/10.57745/P0KHAG}.
 
 \bibitem[\citeproctext]{ref-goldburd2025glm}
@@ -1343,9 +1331,9 @@ Computational and Graphical Statistics} 24 (1): 44--65.
 \bibitem[\citeproctext]{ref-hiabu2023unifying}
 Hiabu, Munir, Joseph T. Meyer, and Marvin N. Wright. 2023. {``Unifying
 Local and Global Model Explanations by Functional Decomposition of Low
-Dimensional Structures.''} \emph{Proceedings of the 26th International
-Conference on Artificial Intelligence and Statistics}, {Proceedings of
-Machine Learning Research}, vol. 206: 7040--60.
+Dimensional Structures.''} In \emph{Proceedings of the 26th
+International Conference on Artificial Intelligence and Statistics},
+206:7040--60. {Proceedings of Machine Learning Research}.
 \url{https://proceedings.mlr.press/v206/hiabu23a.html}.
 
 \bibitem[\citeproctext]{ref-holmes2025lasso}
@@ -1362,37 +1350,36 @@ Woźniakowski. 2010. {``On Decompositions of Multivariate Functions.''}
 Lengerich, Benjamin, Sarah Tan, Chun-Hao Chang, Giles Hooker, and Rich
 Caruana. 2020. {``Purifying Interaction Effects with the Functional
 {ANOVA}: An Efficient Algorithm for Recovering Identifiable Additive
-Models.''} \emph{Proceedings of the Twenty Third International
-Conference on Artificial Intelligence and Statistics}, {Proceedings of
-Machine Learning Research}, vol. 108: 2402--12.
+Models.''} In \emph{Proceedings of the Twenty Third International
+Conference on Artificial Intelligence and Statistics}, 108:2402--12.
+{Proceedings of Machine Learning Research}.
 \url{https://proceedings.mlr.press/v108/lengerich20a.html}.
 
 \bibitem[\citeproctext]{ref-naic2011stateinsurance}
-National Association of Insurance Commissioners. 2011. \emph{State
-Insurance Regulation}. White paper.
+National Association of Insurance Commissioners. 2011. {``State
+Insurance Regulation.''} Kansas City, MO: White paper.
 \url{https://content.naic.org/sites/default/files/inline-files/topics_white_paper_hist_ins_reg.pdf}.
 
 \bibitem[\citeproctext]{ref-naic2025modelreview}
-National Association of Insurance Commissioners. 2025. \emph{{NAIC}
-Model Review Manual}. Adopted by the Casualty Actuarial and Statistical
-(C) Task Force, November 4, 2025.
+---------. 2025. \emph{{NAIC} Model Review Manual}. Adopted by the
+Casualty Actuarial and Statistical (C) Task Force, November 4, 2025.
 \url{https://content.naic.org/sites/default/files/inline-files/NAIC\%20Model\%20Review\%20Manual__\%20adopted\%20by\%20CASTF\%2011.04.25_0.pdf}.
 
 \bibitem[\citeproctext]{ref-noll2020casestudy}
-Noll, Alexander, Robert Salzmann, and Mario V. Wüthrich. 2020.
-\emph{Case Study: {French} Motor Third-Party Liability Claims}. SSRN
-working paper, Innovation Practice eJournal.
+Noll, Alexander, Robert Salzmann, and Mario V. Wüthrich. 2020. {``Case
+Study: {French} Motor Third-Party Liability Claims.''} SSRN working
+paper, Innovation Practice eJournal.
 \url{https://doi.org/10.2139/ssrn.3164764}.
 
 \bibitem[\citeproctext]{ref-sobol1969}
 Sobol', I. M. 1969. \emph{Mnogomernye kvadraturnye formuly i funktsii
-{K}haara}. Nauka.
+{K}haara}. Moscow: Nauka.
 
 \bibitem[\citeproctext]{ref-sundararajan2020many}
 Sundararajan, Mukund, and Amir Najmi. 2020. {``The Many Shapley Values
-for Model Explanation.''} \emph{Proceedings of the 37th International
-Conference on Machine Learning}, {Proceedings of Machine Learning
-Research}, vol. 119: 9269--78.
+for Model Explanation.''} In \emph{Proceedings of the 37th International
+Conference on Machine Learning}, 119:9269--78. {Proceedings of Machine
+Learning Research}.
 \url{https://proceedings.mlr.press/v119/sundararajan20b.html}.
 
 \bibitem[\citeproctext]{ref-werner2010basic}
@@ -1423,7 +1410,7 @@ section we state and prove it for an arbitrary function
 \(\mathbf{x} = (x_1, \dots, x_p)\) and let \(\mathbf{b}\) be a base
 cell. For each set of variables \(S \subseteq [p]\) define
 
-\begin{equation}\protect\phantomsection\label{eq-general}{
+\begin{equation}\phantomsection\label{eq-general}{
 g_S(\mathbf{x}_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) .
 }\end{equation}
 
@@ -1526,7 +1513,7 @@ of its own variables is at base'' is exactly
 \(\mathbb{B}_k + \Delta_k = \mathbb{I}\) for every variable, multiply
 these together over all variables and expand:
 
-\begin{equation}\protect\phantomsection\label{eq-expansion}{ \mathbb{I} \;=\; \prod_{k=1}^{p} (\mathbb{B}_k + \Delta_k) \;=\; \sum_{S \subseteq [p]} \mathbb{B}_{-S}\,\Delta_S . }\end{equation}
+\begin{equation}\phantomsection\label{eq-expansion}{ \mathbb{I} \;=\; \prod_{k=1}^{p} (\mathbb{B}_k + \Delta_k) \;=\; \sum_{S \subseteq [p]} \mathbb{B}_{-S}\,\Delta_S . }\end{equation}
 
 Each of the \(2^p\) terms chooses \(\mathbb{B}_k\) or \(\Delta_k\) for
 every variable; \(S\) is the set of variables that got \(\Delta\), and
@@ -1534,7 +1521,7 @@ the operators commute, so the term is \(\mathbb{B}_{-S}\Delta_S\). The
 \(S = \emptyset\) term is \(\prod_k \mathbb{B}_k\), which evaluates at
 the base cell. Moving it across,
 
-\begin{equation}\protect\phantomsection\label{eq-baseline-identity}{ \mathbb{I} - \prod_k \mathbb{B}_k \;=\; \sum_{S \neq \emptyset} \mathbb{B}_{-S}\,\Delta_S . }\end{equation}
+\begin{equation}\phantomsection\label{eq-baseline-identity}{ \mathbb{I} - \prod_k \mathbb{B}_k \;=\; \sum_{S \neq \emptyset} \mathbb{B}_{-S}\,\Delta_S . }\end{equation}
 
 For \(p = 2\):
 \(\mathbb{I} - \mathbb{B}_1\mathbb{B}_2 = \mathbb{B}_2\Delta_1 + \mathbb{B}_1\Delta_2 + \Delta_1\Delta_2\).
@@ -1563,7 +1550,7 @@ nonempty set of variables. These increments are the tables:
 with the three properties,\footnote{We index the sum by \(S'\) because
   \(S\) is about to be used for the one table we isolate.} so that
 
-\begin{equation}\protect\phantomsection\label{eq-suppose}{ y(\mathbf{x}) \;=\; \sum_{S' \subseteq [p]} g_{S'}(x_{S'}) . }\end{equation}
+\begin{equation}\phantomsection\label{eq-suppose}{ y(\mathbf{x}) \;=\; \sum_{S' \subseteq [p]} g_{S'}(x_{S'}) . }\end{equation}
 
 Pick one set \(S\) and apply \(\mathbb{B}_{-S}\Delta_S\) to both sides.
 Two operator properties decide what happens to each table on the right:
@@ -1589,7 +1576,7 @@ one surviving table is unchanged: by base neutrality
 locality \(\mathbb{B}_{-S}\) passes through because \(g_S\) does not
 depend on variables outside \(S\). Therefore
 
-\begin{equation}\protect\phantomsection\label{eq-recipe}{ g_S \;=\; \mathbb{B}_{-S}\,\Delta_S\, y . }\end{equation}
+\begin{equation}\phantomsection\label{eq-recipe}{ g_S \;=\; \mathbb{B}_{-S}\,\Delta_S\, y . }\end{equation}
 
 If tables with the three properties exist, they must be these.
 
@@ -1626,7 +1613,7 @@ which is Equation~\ref{eq-general}. To see how the \(g_S\) relate to the
 the operators act on one term at a time; \(\Delta_S f_T = 0\) unless
 \(S \subseteq T\), and \(\mathbb{B}_j f_T = f_T\) for \(j \notin T\). So
 
-\begin{equation}\protect\phantomsection\label{eq-recipe-terms}{ g_S \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S} \mathbb{B}_{T \smallsetminus S}\,\Delta_S\, f_T \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S}\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}) . }\end{equation}
+\begin{equation}\phantomsection\label{eq-recipe-terms}{ g_S \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S} \mathbb{B}_{T \smallsetminus S}\,\Delta_S\, f_T \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S}\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}) . }\end{equation}
 
 
 
